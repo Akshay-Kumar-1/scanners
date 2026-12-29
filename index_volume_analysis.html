@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volume Profile Setups</title>
+  <script src="https://unpkg.com/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #283548;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    header h1 { font-size: 16px; font-weight: 600; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 310px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--blue);
+      color: #082f49;
+      border-color: var(--blue);
+      font-weight: 600;
+    }
+
+    .stock-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 6px;
+    }
+
+    .stock-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s;
+    }
+
+    .stock-item:hover { background: var(--panel-hover); }
+    .stock-item.active {
+      background: #172554;
+      border-color: var(--blue);
+    }
+
+    .stock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .ticker { font-weight: 600; font-size: 14px; }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-p { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-b { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .badge-none { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .stock-stats {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .detail-bar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .levels {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .levels span strong { margin-left: 4px; }
+    .lvl-vah { color: #f87171; }
+    .lvl-poc { color: #fbbf24; }
+    .lvl-val { color: #4ade80; }
+
+    .chart-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 300px;
+      padding: 8px;
+    }
+
+    #chart {
+      width: 100%;
+      height: 100%;
+    }
+
+    .status {
+      padding: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: 40%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main { height: 60%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Volume Profile Dashboard</h1>
+    <div class="meta" id="generatedAt">Loading data…</div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="controls">
+        <input type="text" id="searchInput" class="search" placeholder="Filter ticker (e.g. RELIANCE)…" />
+        <div class="filters">
+          <button class="filter-btn active" data-filter="ALL">All</button>
+          <button class="filter-btn" data-filter="P-Shape">P-Shape</button>
+          <button class="filter-btn" data-filter="B-Shape">B-Shape</button>
+          <button class="filter-btn" data-filter="OVERLAP">Overlap</button>
+        </div>
+      </div>
+      <div class="stock-list" id="stockList">
+        <div class="status">Loading setups…</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="detail-bar" id="detailBar">
+        <div class="detail-title">Select a stock</div>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const timeFmt = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    const dateFmt = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short'
+    });
+    const fullFmt = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+
+    const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+      autoSize: true,
+      layout: {
+        background: { type: 'solid', color: '#0f172a' },
+        textColor: '#cbd5e1'
+      },
+      grid: {
+        vertLines: { color: '#1e293b' },
+        horzLines: { color: '#1e293b' }
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal
+      },
+      rightPriceScale: {
+        borderColor: '#334155'
+      },
+      timeScale: {
+        borderColor: '#334155',
+        timeVisible: true,
+        secondsVisible: false,
+        tickMarkFormatter: (time, tickMarkType) => {
+          if (typeof time !== 'number') return String(time);
+          const d = new Date(time * 1000);
+          return tickMarkType <= 2 ? dateFmt.format(d) : timeFmt.format(d);
+        }
+      },
+      localization: {
+        timeFormatter: (time) => {
+          if (typeof time !== 'number') return String(time);
+          return fullFmt.format(new Date(time * 1000)) + ' IST';
+        }
+      }
+    });
+
+    const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
+      upColor: '#22c55e',
+      downColor: '#ef4444',
+      borderVisible: false,
+      wickUpColor: '#22c55e',
+      wickDownColor: '#ef4444'
+    });
+    candleSeries.priceScale().applyOptions({
+      scaleMargins: { top: 0.08, bottom: 0.24 }
+    });
+
+    const volumeSeries = chart.addSeries(LightweightCharts.HistogramSeries, {
+      priceFormat: { type: 'volume' },
+      priceScaleId: 'volume'
+    });
+    chart.priceScale('volume').applyOptions({
+      scaleMargins: { top: 0.80, bottom: 0 }
+    });
+
+    let allSetups = [];
+    let activeFilter = 'ALL';
+    let selectedTicker = null;
+    let activePriceLines = [];
+
+    function badgeClass(shape) {
+      if (shape === 'P-Shape') return 'badge-p';
+      if (shape === 'B-Shape') return 'badge-b';
+      return 'badge-none';
+    }
+
+    function clearPriceLines() {
+      activePriceLines.forEach(line => candleSeries.removePriceLine(line));
+      activePriceLines = [];
+    }
+
+    function selectSetup(setup) {
+      selectedTicker = setup.ticker;
+      document.querySelectorAll('.stock-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.ticker === setup.ticker);
+      });
+
+      const bar = document.getElementById('detailBar');
+      bar.innerHTML = '';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'detail-title';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = setup.ticker;
+      titleWrap.appendChild(nameSpan);
+
+      const shapeBadge = document.createElement('span');
+      shapeBadge.className = `badge ${badgeClass(setup.shape)}`;
+      shapeBadge.textContent = setup.shape;
+      titleWrap.appendChild(shapeBadge);
+
+      if (setup.session_incomplete) {
+        const warn = document.createElement('span');
+        warn.className = 'badge badge-warn';
+        warn.textContent = 'Partial Session';
+        titleWrap.appendChild(warn);
+      }
+
+      const levels = document.createElement('div');
+      levels.className = 'levels';
+      levels.innerHTML =
+        `<span>Date: <strong>${setup.date}</strong></span>` +
+        `<span class="lvl-vah">VAH: <strong>${setup.vah.toFixed(2)}</strong></span>` +
+        `<span class="lvl-poc">POC: <strong>${setup.poc.toFixed(2)}</strong></span>` +
+        `<span class="lvl-val">VAL: <strong>${setup.val.toFixed(2)}</strong></span>` +
+        `<span>Shape Streak: <strong>${setup.shape_streak}d</strong></span>` +
+        `<span>Overlap: <strong>${setup.overlap_streak}d</strong></span>`;
+
+      bar.appendChild(titleWrap);
+      bar.appendChild(levels);
+
+      const ohlc = setup.candles.map(c => ({
+        time: c.time,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close
+      }));
+      const vols = setup.candles.map(c => ({
+        time: c.time,
+        value: c.volume,
+        color: c.close >= c.open ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)'
+      }));
+
+      candleSeries.setData(ohlc);
+      volumeSeries.setData(vols);
+
+      clearPriceLines();
+      activePriceLines.push(
+        candleSeries.createPriceLine({
+          price: setup.vah,
+          color: '#f87171',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: 'VAH'
+        }),
+        candleSeries.createPriceLine({
+          price: setup.poc,
+          color: '#fbbf24',
+          lineWidth: 2,
+          lineStyle: LightweightCharts.LineStyle.Solid,
+          axisLabelVisible: true,
+          title: 'POC'
+        }),
+        candleSeries.createPriceLine({
+          price: setup.val,
+          color: '#4ade80',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: 'VAL'
+        })
+      );
+
+      chart.timeScale().fitContent();
+    }
+
+    function renderList() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const listEl = document.getElementById('stockList');
+      listEl.innerHTML = '';
+
+      const filtered = allSetups.filter(s => {
+        if (query && !s.ticker.toLowerCase().includes(query)) return false;
+        if (activeFilter === 'P-Shape' && s.shape !== 'P-Shape') return false;
+        if (activeFilter === 'B-Shape' && s.shape !== 'B-Shape') return false;
+        if (activeFilter === 'OVERLAP' && s.overlap_streak <= 0) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="status">No setups match this filter.</div>';
+        return;
+      }
+
+      filtered.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'stock-item' + (s.ticker === selectedTicker ? ' active' : '');
+        item.dataset.ticker = s.ticker;
+
+        const top = document.createElement('div');
+        top.className = 'stock-top';
+        const tickerEl = document.createElement('span');
+        tickerEl.className = 'ticker';
+        tickerEl.textContent = s.ticker;
+
+        const badge = document.createElement('span');
+        badge.className = `badge ${badgeClass(s.shape)}`;
+        badge.textContent = s.shape;
+
+        top.appendChild(tickerEl);
+        top.appendChild(badge);
+
+        const stats = document.createElement('div');
+        stats.className = 'stock-stats';
+        stats.textContent =
+          `Shape: ${s.shape_streak}d · Overlap: ${s.overlap_streak}d · POC: ${s.poc.toFixed(2)}`;
+
+        item.appendChild(top);
+        item.appendChild(stats);
+        item.addEventListener('click', () => selectSetup(s));
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderList);
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    async function loadData() {
+      try {
+        const res = await fetch(`./data_volume_analysis.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        allSetups = data.setups || [];
+        document.getElementById('generatedAt').textContent =
+          `Updated: ${data.generated_at || 'Unknown'} · ${allSetups.length} setups`;
+
+        renderList();
+        if (allSetups.length > 0) {
+          selectSetup(allSetups[0]);
+        } else {
+          document.getElementById('detailBar').textContent = 'No matching setups for this run.';
+        }
+      } catch (err) {
+        document.getElementById('generatedAt').textContent = 'Failed to load data.json';
+        document.getElementById('stockList').innerHTML =
+          `<div class="status">Error loading data.json: ${err.message}</div>`;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
