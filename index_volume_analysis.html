@@ -311,12 +311,27 @@
       }
     });
 
+    let selectedSetup = null;
+
     const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
       upColor: '#22c55e',
       downColor: '#ef4444',
       borderVisible: false,
       wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444'
+      wickDownColor: '#ef4444',
+      autoscaleInfoProvider: (original) => {
+        const res = original();
+        if (!res || !res.priceRange || !selectedSetup) return res;
+        const levels = [selectedSetup.vah, selectedSetup.poc, selectedSetup.val].filter(Number.isFinite);
+        if (levels.length === 0) return res;
+        return {
+          ...res,
+          priceRange: {
+            minValue: Math.min(res.priceRange.minValue, ...levels),
+            maxValue: Math.max(res.priceRange.maxValue, ...levels)
+          }
+        };
+      }
     });
     candleSeries.priceScale().applyOptions({
       scaleMargins: { top: 0.08, bottom: 0.24 }
@@ -347,6 +362,7 @@
     }
 
     function selectSetup(setup) {
+      selectedSetup = setup;
       selectedTicker = setup.ticker;
       document.querySelectorAll('.stock-item').forEach(el => {
         el.classList.toggle('active', el.dataset.ticker === setup.ticker);
@@ -400,10 +416,12 @@
         color: c.close >= c.open ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)'
       }));
 
+      // Clear old stock's lines BEFORE loading the new stock's candles
+      clearPriceLines();
+
       candleSeries.setData(ohlc);
       volumeSeries.setData(vols);
 
-      clearPriceLines();
       activePriceLines.push(
         candleSeries.createPriceLine({
           price: setup.vah,
@@ -430,6 +448,10 @@
           title: 'VAL'
         })
       );
+
+      // Re-enable auto-scaling on both axes (undoes any earlier manual drag/zoom)
+      candleSeries.priceScale().applyOptions({ autoScale: true });
+      volumeSeries.priceScale().applyOptions({ autoScale: true });
 
       chart.timeScale().fitContent();
     }
