@@ -3,416 +3,70 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>IPO Setup Analysis</title>
+  <title>IPO Setups</title>
   <script src="https://unpkg.com/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-hover: #273549;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --blue: #3b82f6;
-    }
-
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    header {
-      padding: 10px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.01em;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-      background: var(--panel-hover);
-      border-color: var(--border);
-    }
-
-    .meta {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    main {
-      flex: 1;
-      display: flex;
-      min-height: 0;
-    }
-
-    aside {
-      width: 300px;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      flex-shrink: 0;
-    }
-
-    .controls {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    #search-input {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-    }
-
-    #search-input:focus {
-      border-color: var(--blue);
-    }
-
-    #search-input::placeholder {
-      color: var(--muted);
-    }
-
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .pill {
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .pill:hover {
-      color: var(--text);
-      background: var(--panel-hover);
-    }
-
-    .pill.active {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: var(--blue);
-      color: var(--text);
-    }
-
-    .pill.new-toggle.active {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    #stock-list {
-      flex: 1;
-      overflow-y: auto;
-      min-height: 0;
-    }
-
-    .row {
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
-      border-left: 3px solid transparent;
-      cursor: pointer;
-    }
-
-    .row:hover {
-      background: var(--panel-hover);
-    }
-
-    .row.active {
-      background: rgba(59, 130, 246, 0.14);
-      border-left-color: var(--blue);
-    }
-
-    .row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 14px;
-      gap: 8px;
-    }
-
-    .row-name {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .badge-new {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(34, 197, 94, 0.2);
-      color: var(--green);
-    }
-
-    .type-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: var(--bg);
-      color: var(--amber);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .type-tag.pre {
-      color: var(--muted);
-    }
-
-    .row-sub {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-    .amb { color: var(--amber); }
-
-    .chart-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      background: var(--bg);
-    }
-
-    .detail-header {
-      padding: 10px 16px;
-      background: rgba(30, 41, 59, 0.65);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .detail-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    #chart-title {
-      font-weight: 700;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    #chart-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .metric strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .metric strong.pos { color: var(--green); }
-    .metric strong.neg { color: var(--red); }
-    .metric strong.amb { color: var(--amber); }
-
-    #reset-view {
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    #reset-view:hover {
-      background: var(--panel-hover);
-      border-color: var(--muted);
-    }
-
-    .chart-stage {
-      flex: 1;
-      position: relative;
-      min-height: 360px;
-      width: 100%;
-    }
-
-    #ohlc-tooltip {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      z-index: 5;
-      pointer-events: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(51, 65, 85, 0.85);
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    #ohlc-tooltip span strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    #ohlc-tooltip span strong.pos { color: var(--green); }
-    #ohlc-tooltip span strong.neg { color: var(--red); }
-
-    #chart {
-      position: absolute;
-      inset: 0;
-    }
-
-    footer {
-      padding: 4px 16px;
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    footer a {
-      color: var(--muted);
-    }
-
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; height: 100vh; background: #fff; color: #1f2328; }
+    header { padding: 10px 16px; border-bottom: 1px solid #d0d7de; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    header a { color: #0969da; text-decoration: none; font-weight: 500; }
+    .meta { margin-left: auto; font-size: 12px; color: #57606a; }
+    main { flex: 1; display: flex; min-height: 0; }
+    aside { width: 295px; border-right: 1px solid #d0d7de; display: flex; flex-direction: column; }
+    .filters { padding: 10px; border-bottom: 1px solid #d0d7de; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .filters select { flex: 1; padding: 4px 6px; }
+    #stock-list { flex: 1; overflow-y: auto; }
+    .row { padding: 10px 12px; border-bottom: 1px solid #eaeef2; cursor: pointer; }
+    .row:hover { background: #f6f8fa; }
+    .row.active { background: #ddf4ff; border-left: 3px solid #0969da; }
+    .row-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+    .row-sub { font-size: 12px; color: #57606a; margin-top: 2px; }
+    .badge { font-size: 10px; padding: 1px 5px; border-radius: 10px; background: #dafbe1; color: #1a7f37; margin-left: 6px; }
+    .chart-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .chart-bar { padding: 8px 16px; border-bottom: 1px solid #eaeef2; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    #chart-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #reset-view { padding: 4px 10px; font-size: 12px; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; color: #1f2328; cursor: pointer; flex-shrink: 0; }
+    #reset-view:hover { background: #eaeef2; }
+    #chart { flex: 1; width: 100%; min-height: 420px; }
+    footer { padding: 4px 16px; font-size: 11px; color: #57606a; border-top: 1px solid #eaeef2; }
     @media (max-width: 768px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow: auto;
-      }
-
-      main {
-        flex-direction: column;
-      }
-
-      aside {
-        width: 100%;
-        max-height: 270px;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .chart-stage {
-        min-height: 410px;
-      }
+      main { flex-direction: column; }
+      aside { width: 100%; height: 220px; border-right: none; border-bottom: 1px solid #d0d7de; }
+      #chart-title { white-space: normal; }
     }
   </style>
 </head>
 <body>
   <header>
-    <span class="brand">IPO Setup Analysis</span>
-    <nav class="nav-links">
-      <a href="index_volume_analysis.html">Volume Profile</a>
-    </nav>
+    <a href="./">← Main Dashboard</a>
+    <strong>IPO Pattern Setups</strong>
     <span class="meta" id="updated-at">Loading…</span>
   </header>
 
   <main>
     <aside>
-      <div class="controls">
-        <input id="search-input" type="search" placeholder="Search ticker…" autocomplete="off" />
-        <div class="filter-pills" id="filter-pills">
-          <button type="button" class="pill active" data-type="ALL">All</button>
-          <button type="button" class="pill" data-type="1">1</button>
-          <button type="button" class="pill" data-type="2">2</button>
-          <button type="button" class="pill" data-type="3">3</button>
-          <button type="button" class="pill" data-type="4">4</button>
-          <button type="button" class="pill" data-type="2 Pre">2 Pre</button>
-          <button type="button" class="pill" data-type="3 Pre">3 Pre</button>
-          <button type="button" class="pill" data-type="4 Pre">4 Pre</button>
-          <button type="button" class="pill new-toggle" id="new-only-btn">New</button>
-        </div>
+      <div class="filters">
+        <select id="type-filter">
+          <option value="ALL">All Types</option>
+          <option value="1">Type 1</option>
+          <option value="2">Type 2</option>
+          <option value="3">Type 3</option>
+          <option value="4">Type 4</option>
+          <option value="2 Pre">Type 2 Pre</option>
+          <option value="3 Pre">Type 3 Pre</option>
+          <option value="4 Pre">Type 4 Pre</option>
+        </select>
+        <label><input type="checkbox" id="new-only" /> New</label>
       </div>
       <div id="stock-list"></div>
     </aside>
 
     <section class="chart-wrap">
-      <div class="detail-header">
-        <div class="detail-left">
-          <div id="chart-title">Select a stock</div>
-          <div id="chart-metrics"></div>
-        </div>
+      <div class="chart-bar">
+        <div id="chart-title">Select a stock</div>
         <button id="reset-view" type="button">Reset View</button>
       </div>
-      <div class="chart-stage">
-        <div id="ohlc-tooltip"></div>
-        <div id="chart"></div>
-      </div>
+      <div id="chart"></div>
     </section>
   </main>
 
@@ -421,147 +75,41 @@
   </footer>
 
   <script>
-    const COLORS = {
-      bg: "#0f172a",
-      grid: "#1e293b",
-      border: "#334155",
-      text: "#94a3b8",
-      green: "#22c55e",
-      red: "#ef4444",
-      amber: "#f59e0b",
-      blue: "#3b82f6",
-      volUp: "rgba(34, 197, 94, 0.42)",
-      volDown: "rgba(239, 68, 68, 0.42)",
-    };
-
     const chart = LightweightCharts.createChart(document.getElementById("chart"), {
       autoSize: true,
-      layout: {
-        background: { color: COLORS.bg },
-        textColor: COLORS.text,
-      },
-      grid: {
-        vertLines: { color: COLORS.grid },
-        horzLines: { color: COLORS.grid },
-      },
-      crosshair: {
-        mode: LightweightCharts.CrosshairMode.Normal,
-        vertLine: { color: "#475569", labelBackgroundColor: "#334155" },
-        horzLine: { color: "#475569", labelBackgroundColor: "#334155" },
-      },
+      layout: { background: { color: "#ffffff" }, textColor: "#1f2328" },
+      grid: { vertLines: { color: "#f0f0f0" }, horzLines: { color: "#f0f0f0" } },
       rightPriceScale: {
-        borderColor: COLORS.border,
+        borderColor: "#d0d7de",
         autoScale: true,
-        scaleMargins: { top: 0.08, bottom: 0.24 },
+        scaleMargins: { top: 0.12, bottom: 0.12 },
       },
-      timeScale: {
-        borderColor: COLORS.border,
-      },
+      timeScale: { borderColor: "#d0d7de" },
     });
 
     const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
-      upColor: COLORS.green,
-      downColor: COLORS.red,
+      upColor: "#26a69a",
+      downColor: "#ef5350",
       borderVisible: false,
-      wickUpColor: COLORS.green,
-      wickDownColor: COLORS.red,
+      wickUpColor: "#26a69a",
+      wickDownColor: "#ef5350",
       priceFormat: { type: "price", precision: 2, minMove: 0.01 },
     });
 
-    const volumeSeries = chart.addSeries(LightweightCharts.HistogramSeries, {
-      priceFormat: { type: "volume" },
-      priceScaleId: "volume",
-      lastValueVisible: false,
-      priceLineVisible: false,
-    });
-    volumeSeries.priceScale().applyOptions({
-      scaleMargins: { top: 0.78, bottom: 0 },
-      borderVisible: false,
-    });
+    const volumeSeries = chart.addSeries(
+      LightweightCharts.HistogramSeries,
+      {
+        priceFormat: { type: "volume" },
+        priceScaleId: "right",
+      },
+      1
+    );
+    if (chart.panes().length > 1) chart.panes()[1].setHeight(110);
 
     const markersPlugin = LightweightCharts.createSeriesMarkers(candleSeries, []);
-
     let priceLines = [];
     let payload = null;
     let activeTicker = null;
-    let activeBars = [];
-    let activeType = "ALL";
-    let newOnly = false;
-
-    function formatIST(isoStr) {
-      if (!isoStr) return "—";
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return isoStr;
-      return (
-        d.toLocaleString("en-IN", {
-          timeZone: "Asia/Kolkata",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: true,
-        }) + " IST"
-      );
-    }
-
-    function formatChartTime(t) {
-      if (typeof t === "string") return t;
-      if (t && typeof t === "object" && "year" in t) {
-        return `${t.year}-${String(t.month).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`;
-      }
-      return "";
-    }
-
-    function formatNum(v) {
-      return Number.isFinite(v) ? v.toFixed(2) : "—";
-    }
-
-    function formatVolK(v) {
-      if (!Number.isFinite(v)) return "—";
-      return (v / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 }) + "K";
-    }
-
-    function renderTooltip(bar, volValue) {
-      const el = document.getElementById("ohlc-tooltip");
-      el.innerHTML = "";
-      if (!bar) {
-        el.style.display = "none";
-        return;
-      }
-      el.style.display = "flex";
-      const dirClass = bar.close >= bar.open ? "pos" : "neg";
-
-      const items = [
-        { label: "", value: bar.time, cls: "" },
-        { label: "O ", value: formatNum(bar.open), cls: dirClass },
-        { label: "H ", value: formatNum(bar.high), cls: dirClass },
-        { label: "L ", value: formatNum(bar.low), cls: dirClass },
-        { label: "C ", value: formatNum(bar.close), cls: dirClass },
-        { label: "Vol ", value: formatVolK(volValue), cls: "" },
-      ];
-
-      items.forEach(({ label, value, cls }) => {
-        const span = document.createElement("span");
-        if (label) span.append(document.createTextNode(label));
-        const strong = document.createElement("strong");
-        strong.textContent = value;
-        if (cls) strong.className = cls;
-        span.appendChild(strong);
-        el.appendChild(span);
-      });
-    }
-
-    function addMetric(container, label, value, cls = "") {
-      const wrap = document.createElement("span");
-      wrap.className = "metric";
-      wrap.append(document.createTextNode(`${label}: `));
-      const strong = document.createElement("strong");
-      strong.textContent = value;
-      if (cls) strong.className = cls;
-      wrap.appendChild(strong);
-      container.appendChild(wrap);
-    }
 
     function makeAutoscaleProvider(setup) {
       return (original) => {
@@ -603,15 +151,186 @@
       chart.timeScale().fitContent();
       candleSeries.priceScale().applyOptions({
         autoScale: true,
-        scaleMargins: { top: 0.08, bottom: 0.24 },
+        scaleMargins: { top: 0.12, bottom: 0.12 },
       });
       volumeSeries.priceScale().applyOptions({
         autoScale: true,
-        scaleMargins: { top: 0.78, bottom: 0 },
+        scaleMargins: { top: 0.1, bottom: 0 },
       });
     }
 
     function clearChart(message) {
       activeTicker = null;
-      activeBars = [];
-      priceLines.forEach((line) => candleSeries.removePriceLine(
+      priceLines.forEach((line) => candleSeries.removePriceLine(line));
+      priceLines = [];
+      candleSeries.setData([]);
+      volumeSeries.setData([]);
+      markersPlugin.setMarkers([]);
+      document.getElementById("chart-title").textContent = message;
+    }
+
+    function selectStock(setup) {
+      activeTicker = setup.ticker;
+      document.querySelectorAll(".row").forEach((el) => {
+        el.classList.toggle("active", el.dataset.ticker === setup.ticker);
+      });
+
+      const bars = (payload.candles && payload.candles[setup.ticker]) || [];
+
+      // Attach setup-aware autoscale before replacing data
+      candleSeries.applyOptions({
+        autoscaleInfoProvider: makeAutoscaleProvider(setup),
+      });
+
+      priceLines.forEach((line) => candleSeries.removePriceLine(line));
+      priceLines = [
+        candleSeries.createPriceLine({
+          price: setup.level,
+          color: "#e35c26",
+          lineWidth: 2,
+          lineStyle: LightweightCharts.LineStyle.Solid,
+          axisLabelVisible: true,
+          title: setup.level_label,
+        }),
+      ];
+      if (
+        setup.level_label !== "Listing Price" &&
+        Number.isFinite(setup.listing_price) &&
+        Math.abs(setup.listing_price - setup.level) > 1e-9
+      ) {
+        priceLines.push(
+          candleSeries.createPriceLine({
+            price: setup.listing_price,
+            color: "#9e9e9e",
+            lineWidth: 1,
+            lineStyle: LightweightCharts.LineStyle.Dashed,
+            axisLabelVisible: true,
+            title: "Listing Price",
+          })
+        );
+      }
+
+      candleSeries.setData(
+        bars.map(({ time, open, high, low, close }) => ({ time, open, high, low, close }))
+      );
+      volumeSeries.setData(
+        bars.map((b) => ({
+          time: b.time,
+          value: b.volume,
+          color: b.close >= b.open ? "rgba(38,166,154,0.45)" : "rgba(239,83,80,0.45)",
+        }))
+      );
+
+      const markers = [];
+      if (setup.base_start_date && bars.some((b) => b.time === setup.base_start_date)) {
+        markers.push({
+          time: setup.base_start_date,
+          position: "belowBar",
+          color: "#b06a00",
+          shape: "circle",
+          text: "Base Start",
+        });
+      }
+      if (setup.breakout_date && bars.some((b) => b.time === setup.breakout_date)) {
+        markers.push({
+          time: setup.breakout_date,
+          position: "aboveBar",
+          color: "#1a53ff",
+          shape: "arrowDown",
+          text: "Breakout",
+        });
+      } else if (setup.type.includes("Pre") && bars.length > 0) {
+        markers.push({
+          time: bars[bars.length - 1].time,
+          position: "belowBar",
+          color: "#ff8f00",
+          shape: "arrowUp",
+          text: "Approaching",
+        });
+      }
+      markers.sort((a, b) => a.time.localeCompare(b.time));
+      markersPlugin.setMarkers(markers);
+
+      const sign = setup.delta_pct >= 0 ? "+" : "";
+      const baseNote =
+        setup.base_days != null ? ` | Base: ${setup.base_days}d (${setup.base_range_pct}%)` : "";
+      document.getElementById("chart-title").textContent =
+        `${setup.ticker} — Type ${setup.type} | LTP: ${setup.current_price} | ${setup.level_label}: ${setup.level} (${sign}${setup.delta_pct}%)${baseNote}`;
+
+      // Fit horizontal window and reset vertical autoScale on both panes
+      fitAndAutoScale();
+    }
+
+    function renderList() {
+      const listEl = document.getElementById("stock-list");
+      const typeVal = document.getElementById("type-filter").value;
+      const newOnly = document.getElementById("new-only").checked;
+      listEl.innerHTML = "";
+
+      const filtered = (payload.setups || []).filter(
+        (s) => (typeVal === "ALL" || s.type === typeVal) && (!newOnly || s.is_new)
+      );
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "row";
+        empty.textContent = "No matching setups.";
+        listEl.appendChild(empty);
+        clearChart("No matching setups");
+        return;
+      }
+
+      filtered.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "row" + (s.ticker === activeTicker ? " active" : "");
+        row.dataset.ticker = s.ticker;
+
+        const top = document.createElement("div");
+        top.className = "row-top";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = s.ticker;
+        if (s.is_new) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = "NEW";
+          nameSpan.appendChild(badge);
+        }
+        const typeSpan = document.createElement("span");
+        typeSpan.textContent = `T${s.type}`;
+        top.append(nameSpan, typeSpan);
+
+        const sub = document.createElement("div");
+        sub.className = "row-sub";
+        const sign = s.delta_pct >= 0 ? "+" : "";
+        sub.textContent = `LTP ${s.current_price} · ${s.level_label} ${s.level} (${sign}${s.delta_pct}%)`;
+
+        row.append(top, sub);
+        row.addEventListener("click", () => selectStock(s));
+        listEl.appendChild(row);
+      });
+
+      const currentMatch = filtered.find((s) => s.ticker === activeTicker);
+      if (!currentMatch) {
+        selectStock(filtered[0]);
+      }
+    }
+
+    async function init() {
+      const res = await fetch(`data_ipo_analysis.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      payload = await res.json();
+      document.getElementById("updated-at").textContent =
+        `${payload.setup_count} setups · Updated ${payload.generated_at}`;
+      document.getElementById("type-filter").addEventListener("change", renderList);
+      document.getElementById("new-only").addEventListener("change", renderList);
+      document.getElementById("reset-view").addEventListener("click", fitAndAutoScale);
+      renderList();
+    }
+
+    init().catch((err) => {
+      document.getElementById("updated-at").textContent = "Failed to load data_ipo_analysis.json";
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
